@@ -102,10 +102,12 @@ def run_bo(problem_name, acquisition="ei", run_id=0, budget=None, n_init=None,
             # LCB is minimized; the code returns -(mean - kappa*std) so that
             # bigger is better, we keep the bound itself for the picture
             acq = -lower_confidence_bound(mean, std, kappa=kappa)
+        mu_next, sd_next = gp.predict(x_next.reshape(1, -1))
         frames.append({
             "iteration": iteration,
             "X": X[:-1], "y": y[:-1],
             "x_next": x_next, "y_next": float(y[-1]),
+            "mu_next": float(mu_next[0]), "sd_next": float(sd_next[0]), "y_best": y_best,
             "mean": mean, "std": std, "acq": acq,
         })
 
@@ -118,6 +120,7 @@ def run_bo(problem_name, acquisition="ei", run_id=0, budget=None, n_init=None,
     )
     out = {
         "problem": problem_name, "method": f"bo_{acquisition}",
+        "xi": xi, "kappa": kappa,
         "X": history.X, "y": history.y, "n_init": n_init,
         "best_so_far": best_so_far(history.y),
         "simple_regret": simple_regret(history.y, problem.f_min),
