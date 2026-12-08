@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-08T07:32:35",
+  "python": "3.14.6",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pandas": "3.1.2",
+  "base_seed": 327,
+  "seed_rule": "BASE_SEED + run_id, run_id = 0..29",
+  "n_runs": 30,
+  "problems": [
+    "branin",
+    "hartmann6"
+  ],
+  "methods": [
+    "random_search",
+    "bo_ei",
+    "bo_lcb"
+  ],
+  "budget": {
+    "branin": 50,
+    "hartmann6": 100
+  },
+  "n_init": {
+    "branin": 10,
+    "hartmann6": 12
+  },
+  "xi": 0.01,
+  "kappa": 2.0,
+  "n_candidates": 10000,
+  "n_refine": 5,
+  "gp_length_scale": 1.0,
+  "gp_nu": 2.5,
+  "gp_noise": 1e-06,
+  "csv_columns": [
+    "problem",
+    "method",
+    "run_id",
+    "iteration",
+    "y",
+    "best_so_far",
+    "simple_regret"
+  ]
+}
