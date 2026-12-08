@@ -15,19 +15,24 @@ This repo only holds the extra parts:
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-streamlit run Home.py
+streamlit run app.py
 ```
 
 The app opens at http://localhost:8501.
 
-| Page | What it shows |
-|---|---|
-| Home | Short explanation of BO and the main 30-seed result |
-| Live GP | GP mean, uncertainty and EI / LCB in every iteration (1D Forrester and Branin) |
-| 3D Landscape | Rotatable Branin surface with the path of a BO or Random Search run |
-| Algorithm Battle | BO-EI, BO-LCB and Random Search with the same seed and budget |
-| Research | 30-seed results, Wilcoxon tests, sensitivity analysis, CSV downloads |
-| Human vs AI | You and BO-EI search the hidden Branin minimum with the same budget |
+The pages are in a menu at the top:
+
+| Menu | Page | What it shows |
+|---|---|---|
+| – | Overview | Short explanation of BO and the main 30-seed result |
+| Explore | Live GP | GP mean, uncertainty and EI / LCB in every iteration (1D Forrester and Branin), with a "why this point?" panel |
+| Explore | 3D Landscape | Rotatable Branin surface with the path of a BO or Random Search run |
+| Compare | Algorithm Battle | BO-EI, BO-LCB and Random Search with the same seed and budget, replayed step by step |
+| Compare | Human vs AI | You and BO-EI search the hidden Branin minimum with the same budget |
+| Results | Research | 30-seed results, Wilcoxon tests, sensitivity analysis, CSV downloads |
+
+Colors are the same on every page: Random Search orange, BO-EI blue,
+BO-LCB green. Function surfaces are gray (darker = lower).
 
 ## Sensitivity analysis
 
@@ -41,8 +46,10 @@ Results are in `data/sensitivity/`.
 ## Layout
 
 ```
-Home.py, pages/   the app
-bonus/            app engine (lab.py), shared UI code, sensitivity scripts
+app.py            entry point and top menu
+pages/            one file per page
+assets/           logo and icon
+bonus/            app engine (lab.py), design and chart helpers (ui.py), sensitivity scripts
 project_code/     copy of the group code (see SOURCE.md)
 data/results/     results of the main experiments (30 seeds)
 data/sensitivity/ results of the sensitivity analysis (10 seeds)
