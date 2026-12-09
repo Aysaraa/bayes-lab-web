@@ -35,8 +35,8 @@ Python package, so the app also works without internet.
 | Research | 30-seed results, Wilcoxon tests, sensitivity analysis and data downloads |
 
 Colors are the same on every page: Random Search orange, BO-EI blue,
-BO-LCB green (checked for color blindness on the dark background).
-Function surfaces are gray: brighter = lower.
+BO-LCB green (checked for color blindness and contrast on white).
+Function surfaces are gray: darker = lower.
 
 Slow runs (Branin and Hartmann-6 battles for run 0) are computed in the
 background when the server starts and are kept in memory after the first
