@@ -10,7 +10,7 @@ const PAGES = {
   "/research": () => import("./pages/research.js"),
 };
 const TITLES = {
-  "/": "BayesLab · Bayesian Optimization, live",
+  "/": "BayesLab · Bayesian Optimization, step by step",
   "/live": "Live GP · BayesLab",
   "/landscape": "3D Landscape · BayesLab",
   "/battle": "Algorithm Battle · BayesLab",

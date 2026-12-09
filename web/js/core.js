@@ -2,28 +2,29 @@
 // small UI controls and formatting.
 
 export const C = {
-  random_search: "#f0702e",
-  bo_ei: "#4b93f5",
-  bo_lcb: "#13b386",
-  star: "#ffd23f",
-  min: "#ff5a6e",
-  text: "#eef1f6",
-  text2: "#b6bdca",
-  muted: "#7f8898",
-  faint: "#59616f",
-  grid: "rgba(255,255,255,0.06)",
-  line: "rgba(255,255,255,0.12)",
-  bg: "#0b0e14",
-  surface: "#0f1218",
+  random_search: "#e8622a",
+  bo_ei: "#2a72d4",
+  bo_lcb: "#0e9f78",
+  star: "#f5b800",
+  min: "#d6334a",
+  ink: "#16181d",
+  text: "#16181d",
+  text2: "#3c4048",
+  muted: "#6b6f77",
+  faint: "#9b9ea4",
+  grid: "#ecebe6",
+  line: "#d4d2cb",
+  bg: "#ffffff",
+  surface: "#ffffff",
 };
 export const LABELS = { random_search: "Random Search", bo_ei: "BO-EI", bo_lcb: "BO-LCB" };
 export const METHODS = ["random_search", "bo_ei", "bo_lcb"];
 export const PROBLEMS = { branin: "Branin 2D", hartmann6: "Hartmann-6 6D", forrester: "Forrester 1D" };
 
-// function values: brighter = lower (the valleys glow on the dark background)
-export const SURFACE_SCALE = [[0, "#eef1f7"], [0.12, "#b9c1d0"], [0.35, "#6c7586"], [0.65, "#2f3542"], [1, "#151922"]];
-// acquisition: dark (0) to amber (best)
-export const ACQ_SCALE = [[0, "rgba(15,18,24,0)"], [0.35, "rgba(255,176,32,0.25)"], [0.75, "rgba(255,190,70,0.7)"], [1, "#ffd36b"]];
+// function values: one neutral hue, darker = lower f (the minima are the dark valleys)
+export const SURFACE_SCALE = [[0, "#2a2e35"], [0.15, "#4d535d"], [0.4, "#9aa0a9"], [0.7, "#dcdfe3"], [1, "#f6f7f8"]];
+// acquisition: white (0) to amber (best); amber links it to the yellow "next point" star
+export const ACQ_SCALE = [[0, "#ffffff"], [0.4, "#fbe3a4"], [0.8, "#e8a93a"], [1, "#c98410"]];
 
 export function rgba(hex, a) {
   const n = parseInt(hex.slice(1), 16);
@@ -55,6 +56,13 @@ export function h(html) {
 }
 export function swatch(m) { return `<span class="swatch" style="background:${C[m]}"></span>`; }
 export function chip(m) { return `<span class="chip">${swatch(m)}${LABELS[m]}</span>`; }
+// common marker styles of the charts
+export const MARK = {
+  start: { symbol: "square", size: 8, color: "#ffffff", line: { color: "#16181d", width: 1.5 } },
+  star: { symbol: "star", size: 19, color: "#f5b800", line: { color: "#16181d", width: 1.2 } },
+  min: { symbol: "x-thin", size: 12, line: { color: "#d6334a", width: 2.5 } },
+  dot: (color, size = 8) => ({ size, color, line: { color: "#ffffff", width: 1.2 } }),
+};
 
 // ---------------------------------------------------------------- formatting
 export function fmt(v, digits = 3) {
@@ -198,12 +206,18 @@ export function reveal(root) {
   $$(".reveal", root).forEach((el) => io.observe(el));
 }
 
+// an old Plotly chart must be purged before its DOM is replaced, otherwise
+// the next Plotly.react on the same element draws nothing
+function purge(el) { if (window.Plotly && el._fullLayout) window.Plotly.purge(el); }
+
 export function loading(el, text = "Running the real Python code…") {
+  purge(el);
   el.classList.add("skeleton");
   el.innerHTML = `<div class="loading-msg"><span><span class="spinner"></span>${text}</span></div>`;
 }
 export function loaded(el) { el.classList.remove("skeleton"); el.innerHTML = ""; }
 export function failed(el, err) {
+  purge(el);
   el.classList.remove("skeleton");
   el.innerHTML = `<div class="callout">${icon("info")}<div>Could not load the data: ${err.message}. Is <span class="mono">python server.py</span> still running?</div></div>`;
 }
@@ -215,7 +229,7 @@ export function layout(extra = {}) {
     font: { family: getComputedStyle(document.body).fontFamily, size: 12.5, color: C.text2 },
     margin: { l: 58, r: 20, t: 10, b: 46 },
     showlegend: false,
-    hoverlabel: { bgcolor: "#1a202b", bordercolor: "rgba(255,255,255,0.14)", font: { color: C.text, size: 13 } },
+    hoverlabel: { bgcolor: "#ffffff", bordercolor: "#d4d2cb", font: { color: C.text, size: 13 } },
     xaxis: axis(), yaxis: axis(),
     dragmode: false,
   };
@@ -223,7 +237,7 @@ export function layout(extra = {}) {
 }
 export function axis(extra = {}) {
   return deepMerge({
-    gridcolor: C.grid, zeroline: false, linecolor: "rgba(255,255,255,0.1)", showline: false,
+    gridcolor: C.grid, zeroline: false, linecolor: "#cfcdc6", showline: true,
     tickfont: { color: C.muted, size: 12 }, title: { font: { color: C.muted, size: 12.5 }, standoff: 12 },
     ticks: "", automargin: true,
   }, extra);
