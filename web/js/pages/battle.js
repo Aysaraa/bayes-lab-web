@@ -7,7 +7,7 @@ export async function render(main) {
   const page = h(`<div class="page">
     <div class="page-head">
       <span class="eyebrow">Compare · Algorithm Battle</span>
-      <h1 class="page-title" style="margin-top:12px">Three methods. One seed. <span class="grad">One budget.</span></h1>
+      <h1 class="page-title" style="margin-top:12px">Three methods, one seed, one budget</h1>
       <p class="lead" style="font-size:16.5px">BO-EI, BO-LCB and Random Search get the <b>same random seed</b> and the <b>same number of evaluations</b>.
         BO's Latin hypercube start points count toward its budget. The race is replayed evaluation by evaluation.</p>
     </div>
@@ -17,13 +17,13 @@ export async function render(main) {
         <div class="field"><label>Run (seed = 327 + run)</label><div id="b-run"></div></div>
         <div class="spacer"></div>
         <p class="note" id="b-note" style="margin:0;max-width:330px;align-self:center"></p>
-        <button class="btn primary lg" id="b-start">${icon("flag")} Start battle</button>
+        <button class="btn primary lg" id="b-start">Start battle</button>
       </div>
     </div>
     <div class="grid g3" id="score" style="margin-bottom:16px"></div>
     <div class="card chart-card">
       <div class="legend" style="padding:0 4px 6px">${METHODS.map((m) => `<span><i class="mk line" style="background:${C[m]}"></i>${LABELS[m]}</span>`).join("")}
-        <span><i class="mk" style="background:rgba(255,255,255,.08);border-radius:2px"></i>BO start points</span><span><i class="mk dash"></i>target 0.01</span></div>
+        <span><i class="mk" style="background:rgba(0,0,0,.06);border-radius:2px"></i>BO start points</span><span><i class="mk dash"></i>target 0.01</span></div>
       <div class="chart" id="race" style="height:430px"></div>
     </div>
     <div id="verdict" style="margin-top:16px"></div>
@@ -47,6 +47,7 @@ export async function render(main) {
     page.querySelector("#score").innerHTML = METHODS.map((m) => scoreCard(m, null, "waiting for the start", false)).join("");
     page.querySelector("#verdict").innerHTML = "";
     page.querySelector("#maps").innerHTML = "";
+    if (raceEl._fullLayout) window.Plotly.purge(raceEl);
     raceEl.classList.remove("skeleton");
     raceEl.innerHTML = `<div class="loading-msg" style="position:static;height:100%;display:grid"><span>Choose a problem and a run, then press <b>Start battle</b>.</span></div>`;
   }
@@ -90,14 +91,14 @@ export async function render(main) {
         const r = d.methods[m].regret;
         data.push({ x: it.slice(0, t), y: r.slice(0, t), mode: "lines", line: { color: C[m], width: 2.6, shape: "hv" },
           hovertemplate: `${LABELS[m]}: %{y:.3g}<extra></extra>` });
-        data.push({ x: [t], y: [r[t - 1]], mode: "markers", marker: { size: 11, color: C[m], line: { color: "#0b0e14", width: 2.5 } }, hoverinfo: "skip" });
+        data.push({ x: [t], y: [r[t - 1]], mode: "markers", marker: { size: 11, color: C[m], line: { color: "#ffffff", width: 2.5 } }, hoverinfo: "skip" });
       }
       plot(raceEl, data, layout({
         hovermode: "x unified", margin: { l: 60, r: 20, t: 10, b: 48 },
         xaxis: axis({ title: { text: "number of function evaluations" }, range: [0.5, B + 0.5] }),
         yaxis: logAxis("simple regret (log scale)", { range: yr }),
         shapes: [
-          { type: "rect", xref: "x", yref: "paper", x0: 0.5, x1: d.n_init + 0.5, y0: 0, y1: 1, fillcolor: "rgba(255,255,255,0.045)", line: { width: 0 }, layer: "below" },
+          { type: "rect", xref: "x", yref: "paper", x0: 0.5, x1: d.n_init + 0.5, y0: 0, y1: 1, fillcolor: "rgba(0,0,0,0.035)", line: { width: 0 }, layer: "below" },
           { type: "line", xref: "paper", x0: 0, x1: 1, y0: TARGET, y1: TARGET, line: { color: C.muted, width: 1, dash: "dot" } },
         ],
         annotations: [
@@ -110,8 +111,8 @@ export async function render(main) {
       const fin = Object.fromEntries(METHODS.map((m) => [m, d.methods[m].regret[B - 1]]));
       const order = [...METHODS].sort((a, b) => fin[a] - fin[b]), w = order[0], l = order[2];
       page.querySelector("#verdict").innerHTML = `<div class="result-banner">
-        <span class="eyebrow">${icon("trophy")} Result of run ${d.run}</span>
-        <h2 style="margin-top:12px">${LABELS[w]} wins with a final regret of <span class="grad">${fmt(fin[w], 4)}</span></h2>
+        <span class="eyebrow">Result of run ${d.run}</span>
+        <h2 style="margin-top:12px">${LABELS[w]} wins with a final regret of ${fmt(fin[w], 4)}</h2>
         <p class="sub" style="font-size:15.5px">That is <b>${(fin[l] / fin[w]).toLocaleString("en-US", { maximumFractionDigits: 0 })}×</b> lower than ${LABELS[l]}.
           One seed can be lucky or unlucky. The <a href="#/research" style="text-decoration:underline">Research</a> page shows all 30 seeds.</p>
         <div class="row" style="margin-top:16px">${order.map((m, i) => `${chip(m)}<span class="muted small num" style="margin-right:10px">#${i + 1} · ${fmt(fin[m], 3)}</span>`).join("")}</div>
@@ -125,7 +126,7 @@ export async function render(main) {
     const box = h(`<div class="section" style="margin-top:56px">
       <div class="section-head"><div><span class="eyebrow">Where did each method look?</span>
         <h2 style="margin-top:10px">Random Search spreads out. BO moves into a valley.</h2></div>
-        <div class="legend"><span><i class="mk sq"></i>BO start points</span><span><i class="mk dot" style="background:#fff"></i>other evaluations</span><span><i class="mk x"></i>global minima</span><span class="muted">brighter = lower f</span></div></div>
+        <div class="legend"><span><i class="mk sq"></i>BO start points</span><span>dots: the other evaluations</span><span><i class="mk x"></i>global minima</span><span class="muted">darker = lower f</span></div></div>
       <div class="card chart-card"><div class="chart" id="maps-chart" style="height:400px"></div></div></div>`);
     page.querySelector("#maps").appendChild(box);
     const surf = await api("/api/surface");
@@ -135,9 +136,9 @@ export async function render(main) {
       const xa = i ? "x" + (i + 1) : "x", r = d.methods[m], X = r.X, k = r.n_init;
       data.push({ type: "heatmap", x: g1, y: g2, z: grid, colorscale: SURFACE_SCALE, showscale: false, zsmooth: "best", xaxis: xa, hoverinfo: "skip" });
       if (k) data.push({ x: X.slice(0, k).map((p) => p[0]), y: X.slice(0, k).map((p) => p[1]), xaxis: xa, mode: "markers", hovertemplate: "start point<extra></extra>",
-        marker: { symbol: "square", size: 8, color: "#0b0e14", line: { color: "#fff", width: 1.5 } } });
+        marker: { symbol: "square", size: 8, color: "#ffffff", line: { color: "#16181d", width: 1.5 } } });
       data.push({ x: X.slice(k).map((p) => p[0]), y: X.slice(k).map((p) => p[1]), xaxis: xa, mode: "markers", hovertemplate: "x = (%{x:.2f}, %{y:.2f})<extra></extra>",
-        marker: { size: 8, color: C[m], line: { color: "#0b0e14", width: 1.5 } } });
+        marker: { size: 8, color: C[m], line: { color: "#ffffff", width: 1.5 } } });
       data.push({ x: surf.x_min.map((p) => p[0]), y: surf.x_min.map((p) => p[1]), xaxis: xa, mode: "markers", hoverinfo: "skip",
         marker: { symbol: "x-thin", size: 12, line: { color: C.min, width: 2.5 } } });
     });
@@ -157,6 +158,6 @@ export async function render(main) {
 
 function scoreCard(m, v, sub, lead) {
   return `<div class="card kpi${lead ? " win" : ""}">
-    <div class="k"><span class="swatch" style="background:${C[m]}"></span>${LABELS[m]}${lead ? '<span class="badge">LEADING</span>' : ""}</div>
+    <div class="k"><span class="swatch" style="background:${C[m]}"></span>${LABELS[m]}${lead ? '<span class="badge">leading</span>' : ""}</div>
     <div class="v">${v === null ? "—" : fmt(v, 4)}</div><div class="s">${v === null ? sub : "simple regret · " + sub}</div></div>`;
 }

@@ -11,7 +11,7 @@ export async function render(main) {
   const page = h(`<div class="page">
     <div class="page-head">
       <span class="eyebrow">Explore · 3D Landscape</span>
-      <h1 class="page-title" style="margin-top:12px">Where does each method <span class="grad">look?</span></h1>
+      <h1 class="page-title" style="margin-top:12px">Where does each method look?</h1>
       <p class="lead" style="font-size:16.5px">Branin has <b>three equally good minima</b> in long, flat valleys. Drag to rotate, scroll to zoom,
         and follow the order in which each method evaluated its points.</p>
     </div>
@@ -94,7 +94,7 @@ export async function render(main) {
       z: surf.x_min.map(() => height(surf.f_min) + lift), marker: { symbol: "diamond", size: 6, color: C.min }, hovertemplate: "global minimum f* = 0.398<extra></extra>" });
 
     const ax = (t) => ({ title: { text: t, font: { color: C.muted, size: 12 } }, backgroundcolor: "rgba(0,0,0,0)", showbackground: true,
-      gridcolor: "rgba(255,255,255,0.07)", zerolinecolor: "rgba(255,255,255,0.07)", tickfont: { color: C.muted, size: 10.5 }, showspikes: false });
+      gridcolor: "#e6e4de", zerolinecolor: "#e6e4de", tickfont: { color: C.muted, size: 10.5 }, showspikes: false });
     const lay = layout({
       margin: { l: 0, r: 0, t: 0, b: 0 }, uirevision: s.view,
       scene: { xaxis: ax("x₁"), yaxis: ax("x₂"), zaxis: ax(s.log ? "log10(f − f* + 1)" : "f(x)"),
@@ -109,10 +109,10 @@ export async function render(main) {
         <div class="k"><span class="swatch" style="background:${C[d.m]}"></span>${LABELS[d.m]}</div>
         <div class="v">${fmt(d.regret, 3)}</div>
         <div class="s">simple regret after ${d.used} evaluations</div>
-        <div class="row" style="margin-top:10px;gap:6px">${[0, 1, 2].map((i) => `<span style="width:28px;height:6px;border-radius:6px;background:${i < d.visited ? C[d.m] : "rgba(255,255,255,.1)"}"></span>`).join("")}
+        <div class="row" style="margin-top:10px;gap:6px">${[0, 1, 2].map((i) => `<span style="width:28px;height:6px;border-radius:6px;background:${i < d.visited ? C[d.m] : "#e6e4de"}"></span>`).join("")}
           <span class="s" style="margin-left:6px">${d.visited} of 3 minima visited</span></div></div>`).join("")
       + `<p class="note">Squares are BO's 10 Latin hypercube start points, circles are the later points and the yellow ball is the best point of each method. “Visited” means at least one evaluation closer than 1.0 to that minimum.</p>
-         <div class="callout">${icon("info")}<div>Random Search spreads its points over the whole box. BO moves into a valley quickly and spends most of its budget close to a minimum.</div></div>`;
+         <div class="callout"><div>Random Search spreads its points over the whole box. BO moves into a valley quickly and spends most of its budget close to a minimum.</div></div>`;
   }
 
   load();

@@ -14,9 +14,9 @@ export async function render(main) {
   const page = h(`<div class="page">
     <div class="page-head">
       <span class="eyebrow">Explore · Live GP</span>
-      <h1 class="page-title" style="margin-top:12px">Watch Bayesian Optimization <span class="grad">think</span></h1>
+      <h1 class="page-title" style="margin-top:12px">One BO run, one step at a time</h1>
       <p class="lead" style="font-size:16.5px">Every step fits the Gaussian Process again, scores all candidates with the acquisition function
-        and evaluates only the best one. Step through a real run of our code, or press play.</p>
+        and evaluates only the best one. Step through a run of our code with the buttons or the arrow keys.</p>
     </div>
 
     <div class="card tight" style="margin-bottom:16px">
@@ -25,7 +25,7 @@ export async function render(main) {
         <div class="field"><label>Acquisition function</label><div id="c-acq"></div></div>
         <div class="spacer"></div>
         <div class="pop" id="c-pop">
-          <button class="btn" type="button">${icon("sliders")} Settings</button>
+          <button class="btn" type="button">Settings</button>
           <div class="pop-panel">
             <div id="c-param"></div>
             <div id="c-ls"></div>
@@ -138,11 +138,11 @@ export async function render(main) {
   function legend() {
     const m = "bo_" + s.acq;
     page.querySelector("#legend").innerHTML = run.dim === 1
-      ? `<span><i class="mk line" style="background:#8fb8ff"></i>GP mean μ(x)</span><span><i class="mk" style="background:${rgba(C.bo_ei, .3)};border-radius:3px"></i>μ ± 2σ</span>
+      ? `<span><i class="mk line" style="background:#16181d"></i>GP mean μ(x)</span><span><i class="mk" style="background:${rgba(C.bo_ei, .3)};border-radius:3px"></i>μ ± 2σ</span>
          <span><i class="mk dash"></i>true f (hidden from BO)</span><span><i class="mk sq"></i>start points (LHS)</span>
-         <span><i class="mk dot" style="background:#f4f6fa"></i>BO points</span><span><i class="mk star"></i>next point</span><span><i class="mk line" style="background:#ffb020"></i>${s.acq === "ei" ? "Expected Improvement" : "−LCB (higher = chosen)"}</span>`
+         <span><i class="mk dot" style="background:#16181d"></i>BO points</span><span><i class="mk star"></i>next point</span><span><i class="mk line" style="background:#c98410"></i>${s.acq === "ei" ? "Expected Improvement" : "−LCB (higher = chosen)"}</span>`
       : `<span><i class="mk sq"></i>start points (LHS)</span><span><i class="mk dot" style="background:${C[m]}"></i>BO points</span>
-         <span><i class="mk star"></i>next point</span><span><i class="mk x"></i>global minima</span><span class="muted">brighter = lower f</span>`;
+         <span><i class="mk star"></i>next point</span><span><i class="mk x"></i>global minima</span><span class="muted">darker = lower f</span>`;
   }
 
   function howto() {
@@ -184,13 +184,13 @@ export async function render(main) {
     const xn = st.x_next[0];
     const data = [
       { x, y: up, mode: "lines", line: { width: 0 }, hoverinfo: "skip" },
-      { x, y: lo, mode: "lines", line: { width: 0 }, fill: "tonexty", fillcolor: "rgba(110,140,255,0.2)", hoverinfo: "skip" },
-      { x, y: run.true, mode: "lines", line: { color: "rgba(255,255,255,0.35)", width: 1.4, dash: "dash" }, hoverinfo: "skip" },
-      { x, y: st.mean, mode: "lines", line: { color: "#9cc0ff", width: 2.8 }, hovertemplate: "x = %{x:.3f}<br>μ = %{y:.3f}<extra></extra>" },
-      { x: X.slice(0, k0), y: Y.slice(0, k0), mode: "markers", marker: { symbol: "square", size: 10, color: "#0b0e14", line: { color: "#fff", width: 1.8 } }, hovertemplate: "start point<br>f = %{y:.3f}<extra></extra>" },
-      { x: X.slice(k0), y: Y.slice(k0), mode: "markers", marker: { size: 10, color: "#f4f6fa", line: { color: "#0b0e14", width: 2 } }, hovertemplate: "BO point<br>f = %{y:.3f}<extra></extra>" },
-      { x: [xn], y: [st.y_next], mode: "markers", marker: { symbol: "star", size: 22, color: C.star, line: { color: "#0b0e14", width: 1.5 } }, hovertemplate: "next point<br>f = %{y:.3f}<extra></extra>" },
-      { x, y: acq, xaxis: "x", yaxis: "y2", mode: "lines", line: { color: "#ffb020", width: 2 }, fill: "tozeroy", fillcolor: "rgba(255,176,32,0.14)",
+      { x, y: lo, mode: "lines", line: { width: 0 }, fill: "tonexty", fillcolor: "rgba(42,114,212,0.13)", hoverinfo: "skip" },
+      { x, y: run.true, mode: "lines", line: { color: "rgba(0,0,0,0.4)", width: 1.4, dash: "dash" }, hoverinfo: "skip" },
+      { x, y: st.mean, mode: "lines", line: { color: "#16181d", width: 2.8 }, hovertemplate: "x = %{x:.3f}<br>μ = %{y:.3f}<extra></extra>" },
+      { x: X.slice(0, k0), y: Y.slice(0, k0), mode: "markers", marker: { symbol: "square", size: 10, color: "#ffffff", line: { color: "#16181d", width: 1.5 } }, hovertemplate: "start point<br>f = %{y:.3f}<extra></extra>" },
+      { x: X.slice(k0), y: Y.slice(k0), mode: "markers", marker: { size: 10, color: "#16181d", line: { color: "#ffffff", width: 1.5 } }, hovertemplate: "BO point<br>f = %{y:.3f}<extra></extra>" },
+      { x: [xn], y: [st.y_next], mode: "markers", marker: { symbol: "star", size: 22, color: C.star, line: { color: "#16181d", width: 1.5 } }, hovertemplate: "next point<br>f = %{y:.3f}<extra></extra>" },
+      { x, y: acq, xaxis: "x", yaxis: "y2", mode: "lines", line: { color: "#c98410", width: 2 }, fill: "tozeroy", fillcolor: "rgba(232,169,58,0.2)",
         hovertemplate: (s.acq === "ei" ? "EI" : "−LCB") + " = %{y:.3g}<extra></extra>" },
     ];
     const lowAcq = Math.min(...acq), highAcq = Math.max(...acq);
@@ -199,7 +199,7 @@ export async function render(main) {
       xaxis: axis({ title: { text: "x" }, range: [0, 1] }),
       yaxis: axis({ domain: [0.33, 1], title: { text: "f(x)" }, range: [-12, 20] }),
       yaxis2: axis({ domain: [0, 0.24], title: { text: s.acq === "ei" ? "EI(x)" : "−LCB(x)" }, range: s.acq === "ei" ? [0, highAcq * 1.15 || 1] : [lowAcq, highAcq + (highAcq - lowAcq) * 0.1], showticklabels: true, nticks: 3 }),
-      shapes: [{ type: "line", xref: "x", yref: "paper", x0: xn, x1: xn, y0: 0, y1: 1, line: { color: "rgba(255,210,63,0.45)", width: 1, dash: "dot" } }],
+      shapes: [{ type: "line", xref: "x", yref: "paper", x0: xn, x1: xn, y0: 0, y1: 1, line: { color: "rgba(0,0,0,0.25)", width: 1, dash: "dot" } }],
       transition: { duration: 450, easing: "cubic-in-out" },
     }));
   }
@@ -216,21 +216,21 @@ export async function render(main) {
     data.push({ ...heat(st.acq, "x3", ACQ_SCALE, { zmin: 0, zmax: 1 }) });
     for (const xa of ["x", "x2", "x3"]) {
       data.push({ x: pts.slice(0, k0).map((p) => p[0]), y: pts.slice(0, k0).map((p) => p[1]), xaxis: xa, mode: "markers", hovertemplate: "start point<extra></extra>",
-        marker: { symbol: "square", size: 8, color: "#0b0e14", line: { color: "#fff", width: 1.5 } } });
+        marker: { symbol: "square", size: 8, color: "#ffffff", line: { color: "#16181d", width: 1.5 } } });
       data.push({ x: pts.slice(k0).map((p) => p[0]), y: pts.slice(k0).map((p) => p[1]), xaxis: xa, mode: "markers", hovertemplate: "BO point<extra></extra>",
-        marker: { size: 8, color: C[m], line: { color: "#0b0e14", width: 1.5 } } });
+        marker: { size: 8, color: C[m], line: { color: "#ffffff", width: 1.5 } } });
       data.push({ x: [xn[0]], y: [xn[1]], xaxis: xa, mode: "markers", hovertemplate: "next point<extra></extra>",
-        marker: { symbol: "star", size: 20, color: C.star, line: { color: "#0b0e14", width: 1.5 } } });
+        marker: { symbol: "star", size: 20, color: C.star, line: { color: "#16181d", width: 1.5 } } });
     }
     data.push({ x: run.x_min.map((p) => p[0]), y: run.x_min.map((p) => p[1]), xaxis: "x", mode: "markers", hovertemplate: "global minimum<extra></extra>",
       marker: { symbol: "x-thin", size: 13, line: { color: C.min, width: 2.6 } } });
     const ax = (d) => axis({ domain: d, range: [g1[0], g1[n - 1]], showgrid: false, title: { text: "x₁" } });
-    const title = (x, text) => ({ x, y: 1.0, xref: "paper", yref: "paper", text, showarrow: false, yanchor: "bottom", font: { color: "#eef1f6", size: 13 } });
+    const title = (x, text) => ({ x, y: 1.0, xref: "paper", yref: "paper", text, showarrow: false, yanchor: "bottom", font: { color: "#16181d", size: 13 } });
     plot(chartEl, data, layout({
       margin: { l: 44, r: 8, t: 30, b: 44 }, hovermode: "closest",
       xaxis: ax([0, 0.31]), xaxis2: ax([0.345, 0.655]), xaxis3: ax([0.69, 1]),
       yaxis: axis({ range: [g2[0], g2[n - 1]], showgrid: false, title: { text: "x₂" }, scaleanchor: undefined }),
-      annotations: [title(0.155, "True function (hidden)"), title(0.5, "GP mean μ(x)"), title(0.845, s.acq === "ei" ? "Expected Improvement (log)" : "−LCB (brighter = chosen)")],
+      annotations: [title(0.155, "True function (hidden)"), title(0.5, "GP mean μ(x)"), title(0.845, s.acq === "ei" ? "Expected Improvement (log)" : "−LCB (darker amber = chosen)")],
     }));
   }
 
@@ -247,7 +247,7 @@ export async function render(main) {
       : share < 0.4 ? "Mostly <b>exploitation</b>: the score comes from a low μ more than from the uncertainty σ."
       : "A <b>mix</b> of a low prediction and a large uncertainty.";
     page.querySelector("#why").innerHTML = `
-      <div class="card-title">${icon("sparkle")} Why this point?</div>
+      <div class="card-title">Why this point?</div>
       <div style="font-size:22px;font-weight:700;letter-spacing:-.02em" class="num">x = (${xs})</div>
       <hr class="divider">
       <div class="facts">
@@ -257,11 +257,11 @@ export async function render(main) {
         <span class="k">real value f(x)</span><span class="v" style="color:${st.y_next < st.y_best ? C.star : "inherit"}">${fmtPlain(st.y_next, 4)}</span>
       </div>
       <div style="margin-top:20px" class="row small"><span class="muted">Exploit</span><span class="spacer"></span><span class="muted">Explore</span></div>
-      <div class="meter" style="margin-top:8px"><i style="width:${(1 - share) * 100}%;background:#9cc0ff"></i><i style="width:${share * 100}%;background:${C.star}"></i></div>
+      <div class="meter" style="margin-top:8px"><i style="width:${(1 - share) * 100}%;background:#16181d"></i><i style="width:${share * 100}%;background:${C.star}"></i></div>
       <p class="note" style="margin:10px 0 0">${text}</p>
       <hr class="divider">
       <p class="note" style="margin:0">The real value was ${inside ? "<b>inside</b>" : "<b>outside</b>"} the GP's 95% band μ ± 2σ${inside ? "." : " — a surprise, and the GP learns from it in the next step."}</p>
-      ${st.y_next < st.y_best ? `<div class="callout" style="margin-top:16px;padding:12px 14px">${icon("trophy")}<div>New best value, ${fmtPlain(st.y_best - st.y_next, 3)} lower than before.</div></div>` : ""}`;
+      ${st.y_next < st.y_best ? `<div class="callout" style="margin-top:16px;padding:12px 14px"><div>New best value, ${fmtPlain(st.y_best - st.y_next, 3)} lower than before.</div></div>` : ""}`;
   }
 
   load();
@@ -269,5 +269,5 @@ export async function render(main) {
 }
 
 function kpi(k, v, sub, win = false) {
-  return `<div class="card kpi${win ? " win" : ""}"><div class="k">${k}${win ? '<span class="badge">IMPROVED</span>' : ""}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  return `<div class="card kpi${win ? " win" : ""}"><div class="k">${k}${win ? '<span class="badge">new best</span>' : ""}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
 }

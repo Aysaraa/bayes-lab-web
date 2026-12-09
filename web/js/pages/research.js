@@ -7,14 +7,14 @@ export async function render(main) {
   const page = h(`<div class="page">
     <div class="page-head">
       <span class="eyebrow">Results · Research</span>
-      <h1 class="page-title" style="margin-top:12px">What <span class="grad">30 seeds</span> tell us</h1>
+      <h1 class="page-title" style="margin-top:12px">What 30 seeds tell us</h1>
       <p class="lead" style="font-size:16.5px">The results of the main experiments, the paired statistical tests and our sensitivity analysis.
         Every number comes from the CSV files of the pipeline, and you can download them below.</p>
     </div>
     <div class="tabs" role="tablist">
-      <button class="on" data-t="main">${icon("chart")} Main experiments</button>
-      <button data-t="sens">${icon("sliders")} Sensitivity analysis</button>
-      <button data-t="data">${icon("download")} Data</button>
+      <button class="on" data-t="main">Main experiments</button>
+      <button data-t="sens">Sensitivity analysis</button>
+      <button data-t="data">Data</button>
     </div>
     <div id="tab"></div>
   </div>`);
@@ -52,7 +52,7 @@ async function mainTab(tab) {
     const P = R.problems[problem], best = Math.min(...METHODS.map((m) => P.methods[m].median));
     tab.querySelector("#r-kpis").innerHTML = METHODS.map((m) => {
       const d = P.methods[m];
-      return `<div class="card kpi${d.median === best ? " win" : ""}"><div class="k"><span class="swatch" style="background:${C[m]}"></span>${LABELS[m]}${d.median === best ? '<span class="badge">BEST</span>' : ""}</div>
+      return `<div class="card kpi${d.median === best ? " win" : ""}"><div class="k"><span class="swatch" style="background:${C[m]}"></span>${LABELS[m]}${d.median === best ? '<span class="badge">lowest</span>' : ""}</div>
         <div class="v">${fmt(d.median, 4)}</div><div class="s">median final regret</div>
         <div class="row" style="margin-top:10px;gap:10px"><span class="mini-bar" style="margin:0"><i style="width:${d.success * 100}%;background:${C[m]}"></i></span>
         <span class="s">${Math.round(d.success * 100)}% of seeds reach the target 0.01</span></div></div>`;
@@ -70,8 +70,8 @@ async function mainTab(tab) {
     METHODS.forEach((m, i) => {
       const f = P.methods[m].final;
       strip.push({ x: f.map((_, j) => i + (((j * 37) % 30) / 30 - 0.5) * 0.45), y: f.map((v) => Math.max(v, 1e-8)), mode: "markers", customdata: f.map((_, j) => j),
-        marker: { size: 8, color: rgba(C[m], 0.85), line: { color: "#0b0e14", width: 1 } }, hovertemplate: `${LABELS[m]} · run %{customdata}<br>regret %{y:.3g}<extra></extra>` });
-      strip.push({ x: [i - 0.32, i + 0.32], y: [P.methods[m].median, P.methods[m].median], mode: "lines", line: { color: "#fff", width: 2.5 }, hoverinfo: "skip" });
+        marker: { size: 8, color: rgba(C[m], 0.85), line: { color: "#ffffff", width: 1 } }, hovertemplate: `${LABELS[m]} · run %{customdata}<br>regret %{y:.3g}<extra></extra>` });
+      strip.push({ x: [i - 0.32, i + 0.32], y: [P.methods[m].median, P.methods[m].median], mode: "lines", line: { color: "#16181d", width: 2.5 }, hoverinfo: "skip" });
     });
     plot(tab.querySelector("#r-strip"), strip, layout({ hovermode: "closest", xaxis: axis({ tickvals: [0, 1, 2], ticktext: METHODS.map((m) => LABELS[m]), showgrid: false, range: [-0.6, 2.6] }),
       yaxis: logAxis("final simple regret"), shapes: target }));
@@ -95,7 +95,7 @@ async function sensTab(tab) {
       10 seeds per setting, the same seeds as the main experiments.</p>
     <div class="card chart-card"><div class="legend" id="s-legend" style="padding:0 4px 6px"></div><div class="chart" id="s-chart" style="height:440px"></div></div>
     <div class="card flush" style="margin-top:16px"><table class="table" id="s-table"></table></div>
-    <div class="callout" style="margin-top:16px">${icon("info")}<div><b>The best setting depends on the problem.</b> Branin prefers more exploration (ξ = 0.1 for EI, κ = 8 for LCB).
+    <div class="callout" style="margin-top:16px"><div><b>The best setting depends on the problem.</b> Branin prefers more exploration (ξ = 0.1 for EI, κ = 8 for LCB).
       On Hartmann-6 a large ξ breaks EI, and κ = 2–4 works best for LCB. With 10 seeds per setting these are trends, not final answers.</div></div>`;
   const chart = tab.querySelector("#s-chart");
   loading(chart, "Loading the sensitivity analysis…");
@@ -116,8 +116,8 @@ async function sensTab(tab) {
           marker: { size: 6, color: rgba(col, 0.45) }, hovertemplate: "single seed: %{y:.3g}<extra></extra>" });
       });
       data.push({ x: sd.rows.map((r) => pos(r.value) + off), y: sd.rows.map((r) => r.median), mode: "lines+markers", line: { color: col, width: 2 },
-        marker: { size: 12, color: col, line: { color: "#0b0e14", width: 2 } },
-        error_y: { type: "data", symmetric: false, array: sd.rows.map((r) => r.q75 - r.median), arrayminus: sd.rows.map((r) => r.median - r.q25), color: "rgba(255,255,255,.6)", thickness: 1.4, width: 0 },
+        marker: { size: 12, color: col, line: { color: "#ffffff", width: 2 } },
+        error_y: { type: "data", symmetric: false, array: sd.rows.map((r) => r.q75 - r.median), arrayminus: sd.rows.map((r) => r.median - r.q25), color: "rgba(0,0,0,.55)", thickness: 1.4, width: 0 },
         customdata: sd.rows.map((r) => Math.round(r.success * 100)), hovertemplate: `${LABELS[sd.method]}<br>median %{y:.3g}<br>%{customdata}% reach the target<extra></extra>` });
     });
     plot(chart, data, layout({
@@ -126,7 +126,7 @@ async function sensTab(tab) {
         title: { text: st.study === "xi" ? "ξ" : st.study === "kappa" ? "κ" : "start points (Latin hypercube)" } }),
       yaxis: logAxis("final simple regret (log scale)"),
       shapes: [
-        { type: "rect", xref: "x", yref: "paper", x0: pos(def) - 0.42, x1: pos(def) + 0.42, y0: 0, y1: 1, fillcolor: "rgba(255,255,255,0.05)", line: { width: 0 }, layer: "below" },
+        { type: "rect", xref: "x", yref: "paper", x0: pos(def) - 0.42, x1: pos(def) + 0.42, y0: 0, y1: 1, fillcolor: "rgba(0,0,0,0.035)", line: { width: 0 }, layer: "below" },
         { type: "line", xref: "paper", x0: 0, x1: 1, y0: TARGET, y1: TARGET, line: { color: C.muted, width: 1, dash: "dot" } },
       ],
       annotations: [{ x: pos(def), y: 1, xref: "x", yref: "paper", yanchor: "top", showarrow: false, text: "main setting", font: { color: C.muted, size: 11.5 } }],
@@ -147,13 +147,13 @@ async function sensTab(tab) {
 // ------------------------------------------------------------------ downloads
 async function dataTab(tab) {
   tab.innerHTML = `<p class="note" style="margin:0 0 16px">The main results come from the group pipeline (<span class="mono">experiments/main.py</span>), the sensitivity data from <span class="mono">bonus/sensitivity.py</span>.</p>
-    <div class="grid g3" id="d-files"></div>
+    <div class="card flush"><table class="table" id="d-files"></table></div>
     <div class="section" style="margin-top:56px"><div class="section-head"><div><span class="eyebrow">Reproducibility</span><h2 style="margin-top:10px">Experiment settings</h2></div></div>
     <div class="card flush"><table class="table" id="d-info"></table></div></div>`;
   const [files, info] = await Promise.all([api("/api/downloads"), api("/api/info").catch(() => null)]);
-  tab.querySelector("#d-files").innerHTML = files.map((f) => `<a class="card link-card" href="/files/${f.name}" download>
-      <span class="icon">${icon(f.name.endsWith(".json") ? "table" : "download")}</span><h3>${f.title}</h3><p>${f.text}</p>
-      <span class="go"><span class="mono">${f.name}</span> · ${f.kb.toLocaleString()} KB ${icon("download")}</span></a>`).join("");
+  tab.querySelector("#d-files").innerHTML = `<tr><th>File</th><th>Contents</th><th class="r">Size</th><th class="r"></th></tr>` +
+    files.map((f) => `<tr><td><b style="color:var(--text)">${f.title}</b><div class="mono small muted">${f.name}</div></td><td>${f.text}</td>
+      <td class="r">${f.kb.toLocaleString()} KB</td><td class="r"><a class="text-link" href="/files/${f.name}" download>Download</a></td></tr>`).join("");
   if (info) {
     const rows = flatten(info).slice(0, 40);
     tab.querySelector("#d-info").innerHTML = `<tr><th>Setting</th><th>Value</th></tr>` + rows.map(([k, v]) => `<tr><td class="mono">${k}</td><td>${v}</td></tr>`).join("");
