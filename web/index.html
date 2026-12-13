@@ -4,8 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BayesLab · Bayesian Optimization, step by step</title>
-  <meta name="description" content="An interactive lab that runs our real Bayesian Optimization code: Gaussian Processes, Expected Improvement, LCB and Random Search on Branin and Hartmann-6.">
+  <meta name="description" content="Bayesian Optimization on real problems: tune a drone, mix a paint color, train a model, with fewer costly experiments. Built on the code of CENG327 Group 5A.">
+  <meta name="theme-color" content="#fafafa">
+  <!-- link preview; the server puts the address of the site in front of the image path -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BayesLab">
+  <meta property="og:title" content="BayesLab · Bayesian Optimization, step by step">
+  <meta property="og:description" content="Bayesian Optimization on real problems: tune a drone, mix a paint color, train a model, with fewer costly experiments.">
+  <meta property="og:image" content="/img/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="/css/app.css">
   <script src="/vendor/plotly.min.js" defer></script>
   <script type="module" src="/js/app.js"></script>
@@ -14,20 +27,39 @@
   <header class="nav" id="nav">
     <div class="nav-inner">
       <a class="brand" href="#/" aria-label="BayesLab home">
-        <img src="/img/icon.svg" alt="" width="26" height="26">
+        <img src="/img/icon.svg" alt="" width="24" height="24">
         <span>BayesLab</span>
       </a>
       <nav class="nav-links" aria-label="Pages">
-        <a href="#/" data-route="/">Overview</a>
-        <a href="#/live" data-route="/live">Live GP</a>
-        <a href="#/landscape" data-route="/landscape">3D Landscape</a>
-        <a href="#/battle" data-route="/battle">Battle</a>
-        <a href="#/play" data-route="/play">Human vs AI</a>
-        <a href="#/research" data-route="/research">Research</a>
+        <div class="nav-group">
+          <button class="nav-top" aria-expanded="false" data-routes="/flight /paint /tune">Use cases<svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="nav-menu">
+            <a href="#/flight" data-route="/flight"><b>Flight lab</b><span>Tune a drone over mountains</span></a>
+            <a href="#/paint" data-route="/paint"><b>Paint lab</b><span>Mix a target color in few tries</span></a>
+            <a href="#/tune" data-route="/tune"><b>Tune a model</b><span>Hyperparameters of a classifier</span></a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-top" aria-expanded="false" data-routes="/live /acquisition /landscape /draw">How it works<svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="nav-menu">
+            <a href="#/live" data-route="/live"><b>Live GP</b><span>Step through one run</span></a>
+            <a href="#/acquisition" data-route="/acquisition"><b>EI vs LCB</b><span>Where each one looks next</span></a>
+            <a href="#/landscape" data-route="/landscape"><b>3D landscape</b><span>Branin as a surface</span></a>
+            <a href="#/draw" data-route="/draw"><b>Draw a function</b><span>Your curve, our optimizer</span></a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-top" aria-expanded="false" data-routes="/battle /play">Compare<svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="nav-menu">
+            <a href="#/battle" data-route="/battle"><b>Battle</b><span>Three methods, same seed</span></a>
+            <a href="#/play" data-route="/play"><b>Human vs AI</b><span>Beat BO yourself</span></a>
+          </div>
+        </div>
+        <a class="nav-top" href="#/research" data-route="/research">Research</a>
       </nav>
       <div class="nav-right">
-        <span class="who">CENG327 · Group 5A</span>
-        <button class="nav-burger" id="burger" aria-label="Open menu"><span></span><span></span></button>
+        <a class="btn primary nav-cta" href="#/flight?go">Fly the drones</a>
+        <button class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
   </header>
@@ -36,19 +68,25 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <div class="footer-brand">
-        <img src="/img/icon.svg" alt="" width="22" height="22">
-        <div>
-          <b>BayesLab</b>
-          <span>CENG327 Scientific Computing · Group 5A</span>
-        </div>
+      <div>
+        <div class="footer-brand"><img src="/img/icon.svg" alt="" width="22" height="22"><div><b>BayesLab</b></div></div>
+        <p class="tagline">Bayesian Optimization on problems where every test costs something. Built on the code of CENG327 Group 5A.</p>
       </div>
-      <p>
-        Every page runs the real project code: benchmark functions and Latin hypercube sampling, Gaussian Process, Random Search and metrics, acquisition
-        functions, BO loop and this app, experiment pipeline and results.
-        Seeds follow the main experiments: run <i>r</i> uses seed 327 + <i>r</i>.
-      </p>
+      <div>
+        <h4>Use cases</h4>
+        <ul><li><a href="#/flight">Flight lab</a></li><li><a href="#/paint">Paint lab</a></li><li><a href="#/tune">Tune a model</a></li></ul>
+      </div>
+      <div>
+        <h4>Compare</h4>
+        <ul><li><a href="#/battle">Battle</a></li><li><a href="#/play">Human vs AI</a></li><li><a href="#/research">Research and data</a></li></ul>
+      </div>
+      <div>
+        <h4>How it works</h4>
+        <ul><li><a href="#/live">Live GP</a></li><li><a href="#/acquisition">EI vs LCB</a></li><li><a href="#/landscape">3D landscape</a></li><li><a href="#/draw">Draw a function</a></li></ul>
+      </div>
     </div>
+    <div class="wordmark" aria-hidden="true">BayesLab</div>
+    <div class="footer-bottom"><span>CENG327 Scientific Computing · Group 5A</span><span>Seeds follow the main experiments: run r uses seed 327 + r</span></div>
   </footer>
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
