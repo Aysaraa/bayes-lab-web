@@ -27,10 +27,15 @@ Python package, so the app also works without internet.
 
 | Page | What it shows |
 |---|---|
-| Overview | A real BO-EI run animated in the header, the main 30-seed result and how BO works |
+| Overview | A real BO-EI run animated in the header, the main 30-seed result, the answers to RQ1–RQ3, how BO works and the five group modules |
 | Live GP | GP mean, uncertainty and EI / LCB in every iteration (1D Forrester and Branin), with a "why this point?" panel; settings for ξ, κ, length scale, budget and seed |
-| 3D Landscape | Rotatable Branin surface with the points of BO-EI, BO-LCB and Random Search |
+| EI vs LCB | One GP state scored by EI and LCB; sliders for ξ and κ show where each would sample next, next to the sensitivity results |
+| 3D Landscape | Rotatable Branin surface with the points of BO-EI, BO-LCB and Random Search, and the GP mean surface learning step by step |
+| Draw | Draw any 1D curve; BO-EI and Random Search search its minimum with the same seed and budget |
 | Battle | BO-EI, BO-LCB and Random Search with the same seed and budget, replayed as a race |
+| Paint lab | A simulated self-driving lab: BO-EI and Random Search mix cyan, magenta and yellow paint (Kubelka–Munk model) to hit a target color, judged by ΔE; repeat any target over 30 seeds |
+| Flight lab | BO-EI and Random Search tune a terrain-following drone (climb gain, damping gain, lidar look-ahead) on one of three courses (Alps, Hills, Canyon); Newton physics with motor and sensor delay; every test flight is replayed with crash sites and cost, and the tuned settings are then tested on the two unseen courses |
+| Tune a model | BO-EI and Random Search tune γ and λ of a kernel classifier (two moons data), 20 trainings each, plus a 30-seed comparison |
 | Human vs AI | You and BO-EI search the hidden Branin minimum with the same budget |
 | Research | 30-seed results, Wilcoxon tests, sensitivity analysis and data downloads |
 
@@ -38,9 +43,29 @@ Colors are the same on every page: Random Search orange, BO-EI blue,
 BO-LCB green (checked for color blindness and contrast on white).
 Function surfaces are gray: darker = lower.
 
-Slow runs (Branin and Hartmann-6 battles for run 0) are computed in the
+Slow runs (Branin and Hartmann-6 battles for run 0, the 30 tuning seeds) are computed in the
 background when the server starts and are kept in memory after the first
 request.
+
+## Deploy (Docker / Coolify)
+
+```
+docker build -t bayeslab .
+docker run -p 8000:8000 bayeslab
+```
+
+In Coolify, add the repository as an application with the **Dockerfile**
+build pack and port **8000**. The image has a health check on `/healthz`.
+Every BO run uses real CPU time, so the server has limits for a public
+address. They can be changed with environment variables:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `RATE_PER_MIN` | 600 | API requests per minute for one visitor |
+| `HEAVY_PER_MIN` | 12 | new 30-seed summaries (Flight, Paint) per minute for one visitor; finished ones are kept and do not count |
+| `SITE_URL` | from the request | public address, used for the link preview |
+| `MAX_JOBS` | CPU count (min. 2) | BO runs computed at the same time, the others wait |
+| `TRUST_PROXY` | 1 in the image | read the visitor address from `X-Forwarded-For` (only behind a proxy) |
 
 ## Sensitivity analysis
 
@@ -56,7 +81,7 @@ Results are in `data/sensitivity/`.
 ```
 server.py         web server (standard library only)
 web/              front end: index.html, css/, js/ (one file per page), img/
-bonus/            app engine (lab.py), JSON data for the pages (api.py), sensitivity scripts
+bonus/            app engine (lab.py), JSON data for the pages (api.py), tuning task (tune.py), paint and flight labs (paint.py, flight.py), sensitivity scripts
 project_code/     copy of the group code (see SOURCE.md)
 data/results/     results of the main experiments (30 seeds)
 data/sensitivity/ results of the sensitivity analysis (10 seeds)
