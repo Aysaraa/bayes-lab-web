@@ -1,4 +1,4 @@
-import { C, LABELS, METHODS, api, h, icon, seg, stepper, plot, layout, axis, logAxis, loading, loaded, failed, fmt, chip, SURFACE_SCALE } from "../core.js";
+import { threeMaps, endLabels, fmtPlain, C, LABELS, METHODS, api, h, icon, seg, stepper, plot, layout, axis, logAxis, loading, loaded, failed, fmt, chip, SURFACE_SCALE } from "../core.js";
 
 const TARGET = 0.01;
 
@@ -89,21 +89,22 @@ export async function render(main) {
       const data = [];
       for (const m of METHODS) {
         const r = d.methods[m].regret;
-        data.push({ x: it.slice(0, t), y: r.slice(0, t), mode: "lines", line: { color: C[m], width: 2.6, shape: "hv" },
-          hovertemplate: `${LABELS[m]}: %{y:.3g}<extra></extra>` });
-        data.push({ x: [t], y: [r[t - 1]], mode: "markers", marker: { size: 11, color: C[m], line: { color: "#ffffff", width: 2.5 } }, hoverinfo: "skip" });
+        data.push({ x: it.slice(0, t), y: r.slice(0, t), mode: "lines", name: LABELS[m], line: { color: C[m], width: 2, shape: "hv" },
+          hovertemplate: "%{y:.3g}" });
+        data.push({ x: [t], y: [r[t - 1]], mode: "markers", marker: { size: 9, color: C[m], line: { color: "#ffffff", width: 2 } }, hoverinfo: "skip" });
       }
       plot(raceEl, data, layout({
-        hovermode: "x unified", margin: { l: 60, r: 20, t: 10, b: 48 },
-        xaxis: axis({ title: { text: "number of function evaluations" }, range: [0.5, B + 0.5] }),
-        yaxis: logAxis("simple regret (log scale)", { range: yr }),
+        hovermode: "x unified", margin: { l: 60, r: 80, t: 10, b: 48 },
+        xaxis: axis({ title: { text: "function evaluations" }, range: [0.5, B + 0.5] }),
+        yaxis: logAxis("simple regret", { range: yr }),
         shapes: [
-          { type: "rect", xref: "x", yref: "paper", x0: 0.5, x1: d.n_init + 0.5, y0: 0, y1: 1, fillcolor: "rgba(0,0,0,0.035)", line: { width: 0 }, layer: "below" },
-          { type: "line", xref: "paper", x0: 0, x1: 1, y0: TARGET, y1: TARGET, line: { color: C.muted, width: 1, dash: "dot" } },
+          { type: "rect", xref: "x", yref: "paper", x0: 0.5, x1: d.n_init + 0.5, y0: 0, y1: 1, fillcolor: "rgba(10,10,12,0.03)", line: { width: 0 }, layer: "below" },
+          { type: "line", xref: "paper", x0: 0, x1: 1, y0: TARGET, y1: TARGET, line: { color: C.faint, width: 1, dash: "dot" } },
         ],
         annotations: [
-          { x: (d.n_init + 1) / 2, y: 0.03, xref: "x", yref: "paper", text: "BO start<br>points", showarrow: false, font: { color: C.muted, size: 11 } },
-          { x: 1, xref: "paper", y: -2, text: "target 0.01", showarrow: false, xanchor: "right", yshift: 10, font: { color: C.muted, size: 11 } },
+          ...endLabels(raceEl, METHODS.map((m) => ({ x: t, y: now[m], color: C[m], text: fmtPlain(now[m], 2) })), yr, { log: true, top: 10, bottom: 48 }),
+          { x: 0.5, y: 1, xref: "x", yref: "paper", xanchor: "left", yanchor: "top", xshift: 8, yshift: -6, text: "BO START POINTS", showarrow: false, font: { family: "Geist Mono", color: C.muted, size: 10 } },
+          { x: 1, xref: "paper", y: -2, text: "target 0.01", showarrow: false, xanchor: "right", yanchor: "bottom", font: { family: "Geist Mono", color: C.muted, size: 10 } },
         ],
       }));
     };
@@ -115,7 +116,7 @@ export async function render(main) {
         <h2 style="margin-top:12px">${LABELS[w]} wins with a final regret of ${fmt(fin[w], 4)}</h2>
         <p class="sub" style="font-size:15.5px">That is <b>${(fin[l] / fin[w]).toLocaleString("en-US", { maximumFractionDigits: 0 })}×</b> lower than ${LABELS[l]}.
           One seed can be lucky or unlucky. The <a href="#/research" style="text-decoration:underline">Research</a> page shows all 30 seeds.</p>
-        <div class="row" style="margin-top:16px">${order.map((m, i) => `${chip(m)}<span class="muted small num" style="margin-right:10px">#${i + 1} · ${fmt(fin[m], 3)}</span>`).join("")}</div>
+        <div class="row" style="margin-top:16px">${order.map((m, i) => `<span style="white-space:nowrap">${chip(m)}<span class="muted small num" style="margin-right:10px">#${i + 1} · ${fmt(fin[m], 3)}</span></span>`).join("")}</div>
       </div>`;
       if (d.problem === "branin") maps(d);
     };
@@ -142,17 +143,12 @@ export async function render(main) {
       data.push({ x: surf.x_min.map((p) => p[0]), y: surf.x_min.map((p) => p[1]), xaxis: xa, mode: "markers", hoverinfo: "skip",
         marker: { symbol: "x-thin", size: 12, line: { color: C.min, width: 2.5 } } });
     });
-    const ax = (dm) => axis({ domain: dm, range: [g1[0], g1[n - 1]], showgrid: false, title: { text: "x₁" } });
-    const t = (x, m) => ({ x, y: 1, xref: "paper", yref: "paper", yanchor: "bottom", showarrow: false, text: `<b>${LABELS[m]}</b>`, font: { color: C[m], size: 13.5 } });
-    plot(box.querySelector("#maps-chart"), data, layout({
-      margin: { l: 44, r: 8, t: 30, b: 44 }, hovermode: "closest",
-      xaxis: ax([0, 0.31]), xaxis2: ax([0.345, 0.655]), xaxis3: ax([0.69, 1]),
-      yaxis: axis({ range: [g2[0], g2[n - 1]], showgrid: false, title: { text: "x₂" } }),
-      annotations: [t(0.155, METHODS[0]), t(0.5, METHODS[1]), t(0.845, METHODS[2])],
-    }));
+    threeMaps(box.querySelector("#maps-chart"), data, [g1[0], g1[n - 1]], [g2[0], g2[n - 1]],
+      METHODS.map((m) => `<span style="color:${C[m]}">●</span> ${LABELS[m].toUpperCase()}`), 400);
   }
 
   idle();
+  startBtn.click(); // the first race starts on its own, so the page is never empty
   return () => { token++; cancelAnimationFrame(raf); };
 }
 

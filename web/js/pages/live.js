@@ -1,4 +1,4 @@
-import { C, api, h, icon, seg, range, stepper, popover, plot, layout, axis, loading, loaded, failed, fmt, fmtPlain, rgba, SURFACE_SCALE, ACQ_SCALE } from "../core.js";
+import { threeMaps, C, api, h, icon, seg, range, stepper, popover, plot, layout, axis, loading, loaded, failed, fmt, fmtPlain, rgba, panelLabel, SURFACE_SCALE, ACQ_SCALE } from "../core.js";
 
 // normal pdf / cdf for the explore-exploit split of EI
 const pdf = (z) => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
@@ -88,7 +88,7 @@ export async function render(main) {
   seg(page.querySelector("#c-prob"), [["forrester", "Forrester 1D"], ["branin", "Branin 2D"]], s.problem, (v) => {
     s.problem = v; s.ls = v === "forrester" ? 0.2 : 1.0; s.budget = v === "forrester" ? 15 : 50; buildSettings(); load();
   });
-  seg(page.querySelector("#c-acq"), [["ei", "Expected Improvement"], ["lcb", "Lower Confidence Bound"]], s.acq, (v) => { s.acq = v; buildSettings(); load(); });
+  seg(page.querySelector("#c-acq"), [["ei", '<span class="wide">Expected Improvement</span><span class="narrow">EI</span>'], ["lcb", '<span class="wide">Lower Confidence Bound</span><span class="narrow">LCB</span>']], s.acq, (v) => { s.acq = v; buildSettings(); load(); });
   buildSettings();
 
   // ---------------------------------------------------------------- player
@@ -138,9 +138,9 @@ export async function render(main) {
   function legend() {
     const m = "bo_" + s.acq;
     page.querySelector("#legend").innerHTML = run.dim === 1
-      ? `<span><i class="mk line" style="background:#16181d"></i>GP mean μ(x)</span><span><i class="mk" style="background:${rgba(C.bo_ei, .3)};border-radius:3px"></i>μ ± 2σ</span>
+      ? `<span><i class="mk line" style="background:#0a0a0b"></i>GP mean μ(x)</span><span><i class="mk" style="background:${rgba(C.bo_ei, .28)};border-radius:3px"></i>μ ± σ</span><span><i class="mk" style="background:${rgba(C.bo_ei, .12)};border-radius:3px"></i>μ ± 2σ</span>
          <span><i class="mk dash"></i>true f (hidden from BO)</span><span><i class="mk sq"></i>start points (LHS)</span>
-         <span><i class="mk dot" style="background:#16181d"></i>BO points</span><span><i class="mk star"></i>next point</span><span><i class="mk line" style="background:#c98410"></i>${s.acq === "ei" ? "Expected Improvement" : "−LCB (higher = chosen)"}</span>`
+         <span><i class="mk dot" style="background:#16181d"></i>BO points</span><span><i class="mk star"></i>next point</span><span><i class="mk line" style="background:#c98410"></i>${s.acq === "ei" ? "EI" : "−LCB"}</span>`
       : `<span><i class="mk sq"></i>start points (LHS)</span><span><i class="mk dot" style="background:${C[m]}"></i>BO points</span>
          <span><i class="mk star"></i>next point</span><span><i class="mk x"></i>global minima</span><span class="muted">darker = lower f</span>`;
   }
@@ -177,30 +177,47 @@ export async function render(main) {
   }
 
   function draw1d(st, nPts) {
-    const x = run.axes[0], up = st.mean.map((m, i) => m + 2 * st.std[i]), lo = st.mean.map((m, i) => m - 2 * st.std[i]);
+    const x = run.axes[0], band = (k) => [st.mean.map((m, i) => m + k * st.std[i]), st.mean.map((m, i) => m - k * st.std[i])];
+    const [up2, lo2] = band(2), [up1, lo1] = band(1);
     const X = run.X.slice(0, nPts).map((p) => p[0]), Y = run.y.slice(0, nPts);
     const k0 = run.n_init;
     const acq = s.acq === "ei" ? st.acq : st.acq.map((v) => -v); // show −LCB so that higher = chosen
-    const xn = st.x_next[0];
-    const data = [
-      { x, y: up, mode: "lines", line: { width: 0 }, hoverinfo: "skip" },
-      { x, y: lo, mode: "lines", line: { width: 0 }, fill: "tonexty", fillcolor: "rgba(42,114,212,0.13)", hoverinfo: "skip" },
-      { x, y: run.true, mode: "lines", line: { color: "rgba(0,0,0,0.4)", width: 1.4, dash: "dash" }, hoverinfo: "skip" },
-      { x, y: st.mean, mode: "lines", line: { color: "#16181d", width: 2.8 }, hovertemplate: "x = %{x:.3f}<br>μ = %{y:.3f}<extra></extra>" },
-      { x: X.slice(0, k0), y: Y.slice(0, k0), mode: "markers", marker: { symbol: "square", size: 10, color: "#ffffff", line: { color: "#16181d", width: 1.5 } }, hovertemplate: "start point<br>f = %{y:.3f}<extra></extra>" },
-      { x: X.slice(k0), y: Y.slice(k0), mode: "markers", marker: { size: 10, color: "#16181d", line: { color: "#ffffff", width: 1.5 } }, hovertemplate: "BO point<br>f = %{y:.3f}<extra></extra>" },
-      { x: [xn], y: [st.y_next], mode: "markers", marker: { symbol: "star", size: 22, color: C.star, line: { color: "#16181d", width: 1.5 } }, hovertemplate: "next point<br>f = %{y:.3f}<extra></extra>" },
-      { x, y: acq, xaxis: "x", yaxis: "y2", mode: "lines", line: { color: "#c98410", width: 2 }, fill: "tozeroy", fillcolor: "rgba(232,169,58,0.2)",
-        hovertemplate: (s.acq === "ei" ? "EI" : "−LCB") + " = %{y:.3g}<extra></extra>" },
+    const xn = st.x_next[0], ink = C.ink;
+    const fill = (u, l, a) => [
+      { x, y: u, mode: "lines", line: { width: 0 }, hoverinfo: "skip" },
+      { x, y: l, mode: "lines", line: { width: 0 }, fill: "tonexty", fillcolor: rgba(C.bo_ei, a), hoverinfo: "skip" },
     ];
     const lowAcq = Math.min(...acq), highAcq = Math.max(...acq);
+    const data = [
+      ...fill(up2, lo2, 0.07), ...fill(up1, lo1, 0.11),
+      { x, y: run.true, mode: "lines", line: { color: C.faint, width: 1.5, dash: "4px,4px" }, hoverinfo: "skip" },
+      { x, y: st.mean, mode: "lines", line: { color: ink, width: 2.2 }, hovertemplate: "x = %{x:.3f}<br>μ = %{y:.3f}<extra></extra>" },
+      { x: X.slice(0, k0), y: Y.slice(0, k0), mode: "markers", marker: { symbol: "square", size: 9, color: "#ffffff", line: { color: ink, width: 1.5 } }, hovertemplate: "start point<br>f = %{y:.3f}<extra></extra>" },
+      { x: X.slice(k0), y: Y.slice(k0), mode: "markers", marker: { size: 9, color: ink, line: { color: "#ffffff", width: 1.5 } }, hovertemplate: "BO point<br>f = %{y:.3f}<extra></extra>" },
+      { x: [xn], y: [st.y_next], mode: "markers", marker: { symbol: "star", size: 20, color: C.star, line: { color: ink, width: 1.2 } }, hovertemplate: "next point<br>f = %{y:.3f}<extra></extra>" },
+      { x, y: acq, xaxis: "x", yaxis: "y2", mode: "lines", line: { color: "#c98410", width: 1.8 }, fill: "tozeroy",
+        fillgradient: { type: "vertical", colorscale: [[0, "rgba(232,169,58,0)"], [1, "rgba(232,169,58,0.35)"]] },
+        hovertemplate: (s.acq === "ei" ? "EI" : "−LCB") + " = %{y:.3g}<extra></extra>" },
+      { x: [xn], y: [highAcq], xaxis: "x", yaxis: "y2", mode: "markers", marker: { size: 8, color: "#c98410", line: { color: "#ffffff", width: 2 } }, hoverinfo: "skip" },
+    ];
+    chartEl.style.height = "560px"; // the Branin maps are taller on a phone
+    const slim = chartEl.clientWidth < 520, left = xn < 0.5; // keep the two labels above the chart apart
     plot(chartEl, data, layout({
-      margin: { l: 58, r: 16, t: 6, b: 44 }, hovermode: "closest",
-      xaxis: axis({ title: { text: "x" }, range: [0, 1] }),
-      yaxis: axis({ domain: [0.33, 1], title: { text: "f(x)" }, range: [-12, 20] }),
-      yaxis2: axis({ domain: [0, 0.24], title: { text: s.acq === "ei" ? "EI(x)" : "−LCB(x)" }, range: s.acq === "ei" ? [0, highAcq * 1.15 || 1] : [lowAcq, highAcq + (highAcq - lowAcq) * 0.1], showticklabels: true, nticks: 3 }),
-      shapes: [{ type: "line", xref: "x", yref: "paper", x0: xn, x1: xn, y0: 0, y1: 1, line: { color: "rgba(0,0,0,0.25)", width: 1, dash: "dot" } }],
-      transition: { duration: 450, easing: "cubic-in-out" },
+      height: 560, margin: { l: 50, r: 14, t: 30, b: 40 }, hovermode: "closest",
+      xaxis: axis({ title: { text: "x" }, range: [0, 1], anchor: "y2" }),
+      yaxis: axis({ domain: [0.32, 1], title: { text: "f(x)" }, range: [-12, 20] }),
+      yaxis2: axis({ domain: [0, 0.22], range: s.acq === "ei" ? [0, highAcq * 1.25 || 1] : [lowAcq, highAcq + (highAcq - lowAcq) * 0.25], showticklabels: false, showgrid: false }),
+      shapes: [
+        { type: "line", xref: "x", yref: "paper", x0: xn, x1: xn, y0: 0, y1: 1.02, line: { color: C.faint, width: 1, dash: "dot" } },
+        { type: "line", xref: "paper", yref: "paper", x0: 0, x1: 1, y0: 0.27, y1: 0.27, line: { color: "#ececee", width: 1 } },
+      ],
+      annotations: [
+        { x: xn, y: 1.02, xref: "x", yref: "paper", yanchor: "bottom", xanchor: xn < 0.15 ? "left" : xn > 0.85 ? "right" : "center", showarrow: false, text: `<span style="color:${C.star}">★</span> next x = ${xn.toFixed(3)}`,
+          font: { family: "Geist Mono", size: 10.5, color: C.text } },
+        panelLabel(s.acq === "ei" ? "Expected improvement · max = next point" : "−LCB · max = next point", 0.005, 0.25),
+        panelLabel(slim ? `GP · ${nPts} points` : `GP posterior after ${nPts} points`, left ? 1 : 0, 1.02, { yanchor: "bottom", xanchor: left ? "right" : "left" }),
+      ],
+      transition: { duration: 400, easing: "cubic-in-out" },
     }));
   }
 
@@ -224,14 +241,8 @@ export async function render(main) {
     }
     data.push({ x: run.x_min.map((p) => p[0]), y: run.x_min.map((p) => p[1]), xaxis: "x", mode: "markers", hovertemplate: "global minimum<extra></extra>",
       marker: { symbol: "x-thin", size: 13, line: { color: C.min, width: 2.6 } } });
-    const ax = (d) => axis({ domain: d, range: [g1[0], g1[n - 1]], showgrid: false, title: { text: "x₁" } });
-    const title = (x, text) => ({ x, y: 1.0, xref: "paper", yref: "paper", text, showarrow: false, yanchor: "bottom", font: { color: "#16181d", size: 13 } });
-    plot(chartEl, data, layout({
-      margin: { l: 44, r: 8, t: 30, b: 44 }, hovermode: "closest",
-      xaxis: ax([0, 0.31]), xaxis2: ax([0.345, 0.655]), xaxis3: ax([0.69, 1]),
-      yaxis: axis({ range: [g2[0], g2[n - 1]], showgrid: false, title: { text: "x₂" }, scaleanchor: undefined }),
-      annotations: [title(0.155, "True function (hidden)"), title(0.5, "GP mean μ(x)"), title(0.845, s.acq === "ei" ? "Expected Improvement (log)" : "−LCB (darker amber = chosen)")],
-    }));
+    threeMaps(chartEl, data, [g1[0], g1[n - 1]], [g2[0], g2[n - 1]],
+      ["True function (hidden)", "GP mean μ(x)", s.acq === "ei" ? "Expected Improvement (log)" : "−LCB (amber = chosen)"].map((t) => t.toUpperCase()), 560);
   }
 
   function why(st) {

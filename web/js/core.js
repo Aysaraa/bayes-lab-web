@@ -7,13 +7,13 @@ export const C = {
   bo_lcb: "#0e9f78",
   star: "#f5b800",
   min: "#d6334a",
-  ink: "#16181d",
-  text: "#16181d",
-  text2: "#3c4048",
-  muted: "#6b6f77",
-  faint: "#9b9ea4",
-  grid: "#ecebe6",
-  line: "#d4d2cb",
+  ink: "#0a0a0b",
+  text: "#0a0a0b",
+  text2: "#3f3f46",
+  muted: "#62626b",
+  faint: "#a1a1aa",
+  grid: "#f0f0f1",
+  line: "#e4e4e7",
   bg: "#ffffff",
   surface: "#ffffff",
 };
@@ -36,7 +36,8 @@ const cache = new Map();
 export function api(path) {
   if (!cache.has(path)) {
     const p = fetch(path).then(async (r) => {
-      const body = await r.json();
+      // a proxy in front of the server may answer an error with an HTML page
+      const body = await r.json().catch(() => ({ error: `the server answered ${r.status}` }));
       if (!r.ok) throw new Error(body.error || r.statusText);
       return body;
     });
@@ -219,38 +220,99 @@ export function loaded(el) { el.classList.remove("skeleton"); el.innerHTML = "";
 export function failed(el, err) {
   purge(el);
   el.classList.remove("skeleton");
-  el.innerHTML = `<div class="callout">${icon("info")}<div>Could not load the data: ${err.message}. Is <span class="mono">python server.py</span> still running?</div></div>`;
+  el.innerHTML = `<div class="callout">${icon("info")}<div>Could not load the data: ${err.message}. Please try again in a moment.</div></div>`;
 }
 
 // ---------------------------------------------------------------- charts (Plotly)
+const FONT = '"Geist", ui-sans-serif, system-ui, sans-serif';
+const MONO = '"Geist Mono", ui-monospace, SFMono-Regular, monospace';
+
 export function layout(extra = {}) {
   const base = {
     paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-    font: { family: getComputedStyle(document.body).fontFamily, size: 12.5, color: C.text2 },
-    margin: { l: 58, r: 20, t: 10, b: 46 },
+    font: { family: FONT, size: 12, color: C.text2 },
+    margin: { l: 56, r: 16, t: 10, b: 44 },
     showlegend: false,
-    hoverlabel: { bgcolor: "#ffffff", bordercolor: "#d4d2cb", font: { color: C.text, size: 13 } },
+    hoverlabel: { bgcolor: "#0a0a0b", bordercolor: "#0a0a0b", font: { family: FONT, color: "#fafafa", size: 12 }, align: "left", namelength: -1 },
     xaxis: axis(), yaxis: axis(),
     dragmode: false,
   };
-  return deepMerge(base, extra);
+  const out = deepMerge(base, extra);
+  for (const k of Object.keys(out)) {
+    // x axes get a thin baseline, y axes stay open; unified hover gets a dotted crosshair
+    if (/^xaxis\d*$/.test(k) && out[k].showline === undefined) Object.assign(out[k], { showline: true, linecolor: "#e4e4e7", linewidth: 1 });
+    if (/^xaxis\d*$/.test(k) && out.hovermode === "x unified")
+      Object.assign(out[k], { showspikes: true, spikemode: "across", spikesnap: "cursor", spikethickness: 1, spikedash: "dot", spikecolor: C.faint });
+  }
+  return out;
 }
 export function axis(extra = {}) {
   return deepMerge({
-    gridcolor: C.grid, zeroline: false, linecolor: "#cfcdc6", showline: true,
-    tickfont: { color: C.muted, size: 12 }, title: { font: { color: C.muted, size: 12.5 }, standoff: 12 },
-    ticks: "", automargin: true,
+    gridcolor: "#f1f1f3", gridwidth: 1, zeroline: false, showline: undefined,
+    tickfont: { family: MONO, color: "#74747d", size: 10.5 },
+    title: { font: { family: FONT, color: C.muted, size: 11.5 }, standoff: 10 },
+    ticks: "", ticklen: 0, automargin: true,
   }, extra);
 }
 export function logAxis(title, extra = {}) {
   return axis({ type: "log", title: { text: title }, dtick: 1, exponentformat: "power", ...extra });
 }
+// small mono label placed inside a plot panel (instead of a rotated axis title)
+export function panelLabel(text, x = 0, y = 1, extra = {}) {
+  return { xref: "paper", yref: "paper", x, y, xanchor: "left", yanchor: "top", showarrow: false,
+    text: text.toUpperCase(), font: { family: MONO, size: 10, color: C.muted }, ...extra };
+}
+// value labels at the right end of lines; pushed apart so they never overlap.
+// items: [{ x, y, color, text }], range: the y range in axis units (log10 for log axes)
+export function endLabels(el, items, range, { log = false, top = 10, bottom = 44, gap = 17 } = {}) {
+  const H = Math.max(120, (el.clientHeight || 400) - top - bottom);
+  const toPx = (v) => (1 - ((log ? Math.log10(v) : v) - range[0]) / (range[1] - range[0])) * H;
+  const placed = items.map((it) => ({ ...it, px: toPx(it.y) })).sort((a, b) => a.px - b.px);
+  for (let i = 1; i < placed.length; i++) placed[i].want = Math.max(placed[i].px, (placed[i - 1].want ?? placed[i - 1].px) + gap);
+  placed[0].want = placed[0].px;
+  const over = placed[placed.length - 1].want - H; // pushed out of the bottom: shift the group up
+  if (over > 0) placed.forEach((p) => { p.want -= over; });
+  return placed.map((p) => ({
+    x: p.x, y: log ? Math.log10(p.y) : p.y, xref: "x", yref: "y", xanchor: "left", xshift: 10, yshift: p.px - p.want, showarrow: false,
+    text: `<span style="color:${p.color}">●</span> ${p.text}`, font: { family: MONO, size: 11, color: C.text },
+  }));
+}
+// Three maps next to each other; on a phone they are stacked, because three columns would be unreadable.
+// `titles` are the labels above the maps, traces of map i use xaxis "x", "x2", "x3".
+export function threeMaps(el, data, x, y, titles, height) {
+  const narrow = el.clientWidth < 520, font = { family: MONO, color: C.text2, size: 10.5 };
+  el.style.height = narrow ? "960px" : height + "px";
+  const ax = (domain, extra) => axis({ domain, range: x, showgrid: false, title: { text: "x₁" }, ...extra });
+  const ay = (extra) => axis({ range: y, showgrid: false, title: { text: "x₂" }, ...extra });
+  const label = (text, px, py) => ({ x: px, y: py, xref: "paper", yref: "paper", text, showarrow: false, yanchor: "bottom", yshift: 4, font });
+  const base = { height: narrow ? 960 : height, margin: { l: 44, r: 8, t: 30, b: 44 }, hovermode: "closest" };
+  if (!narrow) {
+    return plot(el, data, layout({ ...base, xaxis: ax([0, 0.31]), xaxis2: ax([0.345, 0.655]), xaxis3: ax([0.69, 1]), yaxis: ay(),
+      annotations: titles.map((t, i) => label(t, [0.155, 0.5, 0.845][i], 1)) }));
+  }
+  const rows = [[0.71, 1], [0.355, 0.645], [0, 0.29]];
+  return plot(el, data.map((d) => ({ ...d, yaxis: (d.xaxis || "x").replace("x", "y") })), layout({ ...base,
+    xaxis: ax([0, 1], { anchor: "y", title: { text: "" } }), xaxis2: ax([0, 1], { anchor: "y2", title: { text: "" } }), xaxis3: ax([0, 1], { anchor: "y3" }),
+    yaxis: ay({ domain: rows[0] }), yaxis2: ay({ domain: rows[1], anchor: "x2" }), yaxis3: ay({ domain: rows[2], anchor: "x3" }),
+    annotations: titles.map((t, i) => label(t, 0.5, rows[i][1])) }));
+}
 export const CONFIG = { displayModeBar: false, responsive: true, scrollZoom: false };
 export const CONFIG_3D = { displaylogo: false, responsive: true, modeBarButtonsToRemove: ["toImage", "resetCameraLastSave3d", "hoverClosest3d", "orbitRotation", "tableRotation"] };
 
 export function plot(el, data, lay, config = CONFIG) {
+  // the overview does not wait for Plotly before it renders, so a chart may be asked for a moment early
+  if (!window.Plotly) return whenPlotly().then(() => window.Plotly.react(el, data, lay, config));
   return window.Plotly.react(el, data, lay, config);
 }
+// Tells an animation loop whether its element is on screen, so it can skip drawing frames nobody sees.
+export function onScreen(el, margin = "120px") {
+  const st = { on: true, stop() { if (io) io.disconnect(); } };
+  const io = "IntersectionObserver" in window
+    ? new IntersectionObserver((en) => { st.on = en[en.length - 1].isIntersecting; }, { rootMargin: margin }) : null;
+  if (io) io.observe(el);
+  return st;
+}
+
 export function whenPlotly() {
   return new Promise((res) => {
     const check = () => (window.Plotly ? res() : setTimeout(check, 30));

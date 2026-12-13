@@ -43,7 +43,7 @@ export async function render(main) {
     body.innerHTML = `<div class="split">
       <div class="card chart-card">
         <div class="legend" style="padding:0 4px 8px"><span><i class="mk dot" style="background:#16181d"></i>your points (value next to it)</span>
-          <span><i class="mk star"></i>your best</span><span><i class="mk" style="border:1.5px solid #fff;border-radius:50%;background:transparent"></i>next point</span>
+          <span><i class="mk star"></i>your best</span><span><i class="mk" style="border:1.5px solid var(--text);border-radius:50%;background:transparent"></i>next point</span>
           <span class="muted" id="g-hint-l"></span></div>
         <div class="chart" id="g-chart" style="height:560px;cursor:crosshair"></div>
       </div>
@@ -116,7 +116,7 @@ export async function render(main) {
     if (n) {
       const bi = pts.findIndex((p) => p[2] === best);
       data.push({ x: pts.map((p) => p[0]), y: pts.map((p) => p[1]), mode: "markers+text", text: pts.map((p) => p[2].toFixed(2)), textposition: "top center",
-        textfont: { color: C.text, size: 12 }, hovertemplate: "f = %{text}<extra></extra>",
+        textfont: { family: "Geist Mono", color: C.text, size: 10.5 }, hovertemplate: "f = %{text}<extra></extra>",
         marker: { size: pts.map((_, i) => (i === bi ? 0 : 11)), color: "#16181d", line: { color: "#ffffff", width: 1.5 } } });
       data.push({ x: [pts[bi][0]], y: [pts[bi][1]], mode: "markers", hoverinfo: "skip", marker: { symbol: "star", size: 20, color: C.star, line: { color: "#16181d", width: 1.5 } } });
     }
@@ -126,9 +126,9 @@ export async function render(main) {
       margin: { l: 50, r: 14, t: 8, b: 46 }, hovermode: "closest",
       xaxis: axis({ range: [LO[0] - 0.2, HI[0] + 0.2], title: { text: "x₁" } }), yaxis: axis({ range: [LO[1] - 0.2, HI[1] + 0.2], title: { text: "x₂" } }),
       shapes: [
-        { type: "line", x0: game.x[0], x1: game.x[0], yref: "paper", y0: 0, y1: 1, line: { color: "rgba(0,0,0,0.22)", width: 1, dash: "dot" } },
-        { type: "line", y0: game.x[1], y1: game.x[1], xref: "paper", x0: 0, x1: 1, line: { color: "rgba(0,0,0,0.22)", width: 1, dash: "dot" } },
-        { type: "rect", x0: LO[0], x1: HI[0], y0: LO[1], y1: HI[1], line: { color: "#d4d2cb", width: 1 }, layer: "below" },
+        { type: "line", x0: game.x[0], x1: game.x[0], yref: "paper", y0: 0, y1: 1, line: { color: C.faint, width: 1, dash: "dot" } },
+        { type: "line", y0: game.x[1], y1: game.x[1], xref: "paper", x0: 0, x1: 1, line: { color: C.faint, width: 1, dash: "dot" } },
+        { type: "rect", x0: LO[0], x1: HI[0], y0: LO[1], y1: HI[1], line: { color: "#e4e4e7", width: 1 }, layer: "below" },
       ],
     }));
   }
@@ -179,17 +179,17 @@ export async function render(main) {
       data.push({ x: surf.x_min.map((p) => p[0]), y: surf.x_min.map((p) => p[1]), xaxis: xa, mode: "markers", hoverinfo: "skip", marker: { symbol: "x-thin", size: 13, line: { color: C.min, width: 2.6 } } });
     }
     const lbl = (arr, off = 0) => arr.map((_, i) => String(i + 1 + off));
-    data.push({ x: P.map((p) => p[0]), y: P.map((p) => p[1]), mode: "markers+text", text: lbl(P), textposition: "top center", textfont: { color: C.text, size: 11 },
+    data.push({ x: P.map((p) => p[0]), y: P.map((p) => p[1]), mode: "markers+text", text: lbl(P), textposition: "top center", textfont: { family: "Geist Mono", color: C.text2, size: 10 },
       customdata: P.map((p) => p[2]), hovertemplate: "you #%{text}: f = %{customdata:.3f}<extra></extra>", marker: { size: 10, color: "#16181d", line: { color: "#ffffff", width: 1.5 } } });
     data.push({ x: ai.X.slice(0, k).map((p) => p[0]), y: ai.X.slice(0, k).map((p) => p[1]), xaxis: "x2", mode: "markers+text", text: lbl(ai.X.slice(0, k)), textposition: "top center",
-      textfont: { color: C.text, size: 11 }, customdata: ai.y.slice(0, k), hovertemplate: "AI #%{text}: f = %{customdata:.3f}<extra></extra>",
+      textfont: { family: "Geist Mono", color: C.text2, size: 10 }, customdata: ai.y.slice(0, k), hovertemplate: "AI #%{text}: f = %{customdata:.3f}<extra></extra>",
       marker: { symbol: "square", size: 9, color: "#ffffff", line: { color: "#16181d", width: 1.5 } } });
     data.push({ x: ai.X.slice(k).map((p) => p[0]), y: ai.X.slice(k).map((p) => p[1]), xaxis: "x2", mode: "markers+text", text: lbl(ai.X.slice(k), k), textposition: "top center",
-      textfont: { color: C.text, size: 11 }, customdata: ai.y.slice(k), hovertemplate: "AI #%{text}: f = %{customdata:.3f}<extra></extra>",
+      textfont: { family: "Geist Mono", color: C.text2, size: 10 }, customdata: ai.y.slice(k), hovertemplate: "AI #%{text}: f = %{customdata:.3f}<extra></extra>",
       marker: { size: 10, color: C.bo_ei, line: { color: "#ffffff", width: 2 } } });
     data.forEach((t) => { if (t.mode) t.cliponaxis = false; });
     const ax = (d) => axis({ domain: d, range: [LO[0], HI[0]], showgrid: false, title: { text: "x₁" } });
-    const t = (x, s, col) => ({ x, y: 1, xref: "paper", yref: "paper", yanchor: "bottom", showarrow: false, text: `<b>${s}</b>`, font: { color: col, size: 14 } });
+    const t = (x, s, col) => ({ x, y: 1, xref: "paper", yref: "paper", yanchor: "bottom", showarrow: false, yshift: 4, text: `<span style="color:${col}">●</span> ${s.toUpperCase()}`, font: { family: "Geist Mono", color: C.text2, size: 10.5 } });
     plot(body.querySelector("#g-reveal"), data, layout({
       margin: { l: 46, r: 10, t: 30, b: 44 }, hovermode: "closest",
       xaxis: ax([0, 0.48]), xaxis2: ax([0.52, 1]), yaxis: axis({ range: [LO[1], HI[1]], showgrid: false, title: { text: "x₂" } }),
