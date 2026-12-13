@@ -72,16 +72,31 @@ def true_values(problem, grid):
     return np.array([problem(x) for x in grid])
 
 
+def drawn_problem(values):
+    """1D problem made from a curve the user drew in the browser.
+
+    values are the heights on an even grid over [0, 1]; between the grid
+    points the function is a straight line (np.interp).
+    """
+    values = np.asarray(values, dtype=float)
+    xs = np.linspace(0.0, 1.0, len(values))
+    # the true minimum on a fine grid (the curve is piecewise linear, so the grid points are enough)
+    i = int(np.argmin(values))
+    return Benchmark("drawn", [[0.0, 1.0]], float(values[i]), [[xs[i]]],
+                     lambda x: float(np.interp(x[0], xs, values)))
+
+
 def run_bo(problem_name, acquisition="ei", run_id=0, budget=None, n_init=None,
            xi=config.XI, kappa=config.KAPPA, grid_n=None,
-           length_scale=config.GP_LENGTH_SCALE):
+           length_scale=config.GP_LENGTH_SCALE, problem=None):
     """One BO run. Returns a dict with the points, the metrics and (for 1D/2D)
     one frame per iteration with the GP and the acquisition on a grid.
 
     Frame k shows the GP that was used to choose point n_init + k, so the
     frame has the points before it and the chosen point separately.
     """
-    problem = get_problem(problem_name)
+    if problem is None:
+        problem = get_problem(problem_name)
     budget = budget or DEFAULT_BUDGET[problem_name]
     n_init = n_init or DEFAULT_N_INIT[problem_name]
     rng = config.make_rng(run_id)
@@ -134,9 +149,10 @@ def run_bo(problem_name, acquisition="ei", run_id=0, budget=None, n_init=None,
     return out
 
 
-def run_random(problem_name, run_id=0, budget=None):
+def run_random(problem_name, run_id=0, budget=None, problem=None):
     """Random search with the same seed rule and budget as the main experiments."""
-    problem = get_problem(problem_name)
+    if problem is None:
+        problem = get_problem(problem_name)
     budget = budget or DEFAULT_BUDGET[problem_name]
     X, y = random_search(problem, problem.bounds, budget, config.make_rng(run_id))
     return {
