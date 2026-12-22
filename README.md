@@ -1,4 +1,12 @@
-# BayesLab
+<h1 align="center">BayesLab</h1>
+<p align="center"><strong>Which experiment would you run next?</strong></p>
+<p align="center"><a href="https://bayes.aysarayashuzakova.com/">Open BayesLab</a> · <a href="https://bayes.aysarayashuzakova.com/#/flight?go">Fly the drones</a> · <a href="#run-the-app">Run locally</a></p>
+
+Give two drones the same mountain course and 20 test flights each. One controller tries random settings. The other uses Bayesian optimization to learn from every attempt. Watch where they crash and how closely they follow the terrain.
+
+<img width="2594" height="1388" alt="bayes-home (1)" src="https://github.com/user-attachments/assets/ad1ee222-1cdc-47f7-9184-35a3adda3f1f" />
+<img width="2594" height="1388" alt="bayes-flight" src="https://github.com/user-attachments/assets/6147019c-cbec-49ad-8d0f-7ecf42f3d50c" />
+
 
 Bonus work for the CENG327 Group 5A project (Bayesian Optimization).
 The main project (code, experiments and report) is in the group repo.
