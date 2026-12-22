@@ -4,8 +4,13 @@
 
 Give two drones the same mountain course and 20 test flights each. One controller tries random settings. The other uses Bayesian optimization to learn from every attempt. Watch where they crash and how closely they follow the terrain.
 
-<img width="2594" height="1388" alt="bayes-home (1)" src="https://github.com/user-attachments/assets/ad1ee222-1cdc-47f7-9184-35a3adda3f1f" />
-<img width="2594" height="1388" alt="bayes-flight" src="https://github.com/user-attachments/assets/6147019c-cbec-49ad-8d0f-7ecf42f3d50c" />
+<img width="100%" alt="BayesLab overview" src="https://github.com/user-attachments/assets/0e3ed8e5-f29b-4b54-ace3-910cb800548a" />
+
+<img width="100%" alt="Drone flight comparison" src="https://github.com/user-attachments/assets/0a30ced4-39f9-4284-a454-185a460e806a" />
+
+<img width="100%" alt="Gaussian process learning the Branin surface" src="https://github.com/user-attachments/assets/6f98d3a1-ea8e-4d94-ab9c-ce2765202a3e" />
+
+<img width="100%" alt="3D comparison of BO-EI and random search" src="https://github.com/user-attachments/assets/6e9fffdc-f03b-4210-ad26-bce29d084b4f" />
 
 
 Bonus work for the CENG327 Group 5A project (Bayesian Optimization).
